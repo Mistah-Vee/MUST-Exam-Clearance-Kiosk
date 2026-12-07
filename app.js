@@ -10,8 +10,7 @@ const students = [
     canSelfClear: true,
     isCleared: false,
     clearanceRef: null,
-    clearedAt: null,
-    note: "Your fees are fully paid. You are eligible to self-clear for your exams right now."
+    clearedAt: null
   },
   {
     regNo: "CIT/000029/23",
@@ -24,8 +23,7 @@ const students = [
     canSelfClear: true,
     isCleared: false,
     clearanceRef: null,
-    clearedAt: null,
-    note: "Your balance (KES 8,000) is within the allowed KES 10,000 exam clearance limit. You can self-clear now."
+    clearedAt: null
   },
   {
     regNo: "CIT/000048/23",
@@ -38,8 +36,7 @@ const students = [
     canSelfClear: false,
     isCleared: false,
     clearanceRef: null,
-    clearedAt: null,
-    note: "Your balance (KES 20,000) is above the KES 10,000 self-clearance limit. Please pay at least KES 10,000 or visit the Bursar office for assistance."
+    clearedAt: null
   },
   {
     regNo: "CIT/000074/23",
@@ -52,8 +49,7 @@ const students = [
     canSelfClear: true,
     isCleared: true,
     clearanceRef: "MUST-CLR-4092",
-    clearedAt: "Today, 09:15 AM",
-    note: "You have already completed exam clearance for this semester."
+    clearedAt: "Today, 09:15 AM"
   }
 ];
 
@@ -63,7 +59,8 @@ const state = {
   fontScale: 1,
   highContrast: false,
   resetTimerId: null,
-  secondsLeft: 25
+  secondsLeft: 25,
+  timerPaused: false
 };
 
 const screens = {
@@ -88,6 +85,9 @@ const statusBadge = document.getElementById("status-badge");
 const displayTotal = document.getElementById("display-total");
 const displayPaid = document.getElementById("display-paid");
 const displayBalance = document.getElementById("display-balance");
+const thresholdSummary = document.getElementById("threshold-summary");
+const thresholdFill = document.getElementById("threshold-fill");
+const thresholdHelper = document.getElementById("threshold-helper");
 const statusExplanation = document.getElementById("status-explanation");
 
 const confirmBox = document.getElementById("confirm-box");
@@ -100,11 +100,38 @@ const receiptReg = document.getElementById("receipt-reg");
 const receiptRef = document.getElementById("receipt-ref");
 const receiptTime = document.getElementById("receipt-time");
 const privacyTimerEl = document.getElementById("privacy-timer");
+const btnToggleTimer = document.getElementById("btn-toggle-timer");
 
+const fontScaleIndicator = document.getElementById("font-scale-indicator");
+const contrastLabel = document.getElementById("contrast-label");
+const btnContrast = document.getElementById("btn-contrast");
 const helpModal = document.getElementById("help-modal");
 
 function formatKES(amount) {
   return `KES ${Number(amount).toLocaleString("en-KE")}`;
+}
+
+// Single source of truth: derived directly from student.balance & minClearanceThreshold
+function buildStudentNote(student) {
+  const balText = formatKES(student.balance);
+  const limitText = formatKES(student.minClearanceThreshold);
+
+  if (student.isCleared) {
+    if (student.balance > 0) {
+      return `You have already completed exam clearance for this semester. You can sit for exams, but please clear your remaining balance of ${balText} before results are released.`;
+    }
+    return "You have already completed exam clearance for this semester and your fees are fully settled.";
+  }
+
+  if (student.canSelfClear && student.balance <= student.minClearanceThreshold) {
+    if (student.balance === 0) {
+      return "Your fees are fully paid. You are eligible to self-clear and sit for your exams.";
+    }
+    return `Your current balance (${balText}) is within the allowed ${limitText} exam clearance limit. You are eligible to sit for exams, but please pay your remaining ${balText} balance before results are released so you can get them.`;
+  }
+
+  const neededToReachLimit = Math.max(0, student.balance - student.minClearanceThreshold);
+  return `Your current balance (${balText}) is above the ${limitText} self-clearance limit. Please pay at least ${formatKES(neededToReachLimit)} to come within the limit, or visit the Bursar office for help.`;
 }
 
 function clearPrivacyTimer() {
@@ -159,18 +186,42 @@ function renderStudentStatus(student) {
   state.activeStudent = student;
   confirmBox.classList.add("hidden");
 
+  const noteText = buildStudentNote(student);
+  const limit = student.minClearanceThreshold;
+  const ratio = limit > 0 ? Math.min(100, Math.round((student.balance / limit) * 100)) : 100;
+
   displayName.textContent = student.name;
   displayMeta.textContent = `${student.regNo} • ${student.programme}`;
   displayTotal.textContent = formatKES(student.semesterFee);
   displayPaid.textContent = formatKES(student.amountPaid);
   displayBalance.textContent = formatKES(student.balance);
-  statusExplanation.innerHTML = `<p style="margin:0;">${student.note}</p>`;
+
+  thresholdSummary.textContent = `Max balance allowed: ${formatKES(limit)}`;
+  thresholdFill.style.width = `${ratio}%`;
+  thresholdFill.classList.toggle("over-limit", student.balance > limit);
+
+  if (student.balance <= limit) {
+    const bufferLeft = Math.max(0, limit - student.balance);
+    thresholdHelper.textContent = `Balance is within the ${formatKES(limit)} limit (${formatKES(bufferLeft)} buffer remaining before the cap).`;
+  } else {
+    const excess = student.balance - limit;
+    thresholdHelper.textContent = `Balance is ${formatKES(excess)} above the ${formatKES(limit)} limit. Pay at least ${formatKES(excess)} to get within the limit.`;
+  }
+
+  if (student.isCleared && student.clearanceRef) {
+    statusExplanation.innerHTML = `
+      <p style="margin:0 0 0.35rem;">${noteText}</p>
+      <p style="margin:0;"><strong>Saved Reference:</strong> <code>${student.clearanceRef}</code> (${student.clearedAt || "Recorded"})</p>
+    `;
+  } else {
+    statusExplanation.innerHTML = `<p style="margin:0;">${noteText}</p>`;
+  }
 
   if (student.isCleared) {
     statusBadge.textContent = "Cleared for Exams";
     statusBadge.className = "status-badge badge-eligible";
     btnInitiateClear.classList.add("hidden");
-  } else if (student.canSelfClear) {
+  } else if (student.canSelfClear && student.balance <= limit) {
     statusBadge.textContent = "Eligible to Self-Clear";
     statusBadge.className = "status-badge badge-eligible";
     btnInitiateClear.classList.remove("hidden");
@@ -183,17 +234,29 @@ function renderStudentStatus(student) {
   showScreen("status");
 }
 
+function renderTimerText() {
+  if (state.timerPaused) {
+    privacyTimerEl.innerHTML = `Auto-reset is <strong>paused</strong> so you can note or photograph your reference code.`;
+    btnToggleTimer.textContent = "Resume Auto-Reset";
+  } else {
+    privacyTimerEl.innerHTML = `For your privacy, this screen will automatically reset in <strong>${state.secondsLeft}s</strong>.`;
+    btnToggleTimer.textContent = "Pause Auto-Reset";
+  }
+}
+
 function startPrivacyCountdown() {
   clearPrivacyTimer();
   state.secondsLeft = 25;
-  privacyTimerEl.innerHTML = `For your privacy, this screen will automatically reset in <strong>${state.secondsLeft}s</strong>.`;
+  state.timerPaused = false;
+  renderTimerText();
 
   state.resetTimerId = setInterval(() => {
+    if (state.timerPaused) return;
     state.secondsLeft -= 1;
     if (state.secondsLeft <= 0) {
       resetKioskToWelcome();
     } else {
-      privacyTimerEl.innerHTML = `For your privacy, this screen will automatically reset in <strong>${state.secondsLeft}s</strong>.`;
+      renderTimerText();
     }
   }, 1000);
 }
@@ -202,6 +265,7 @@ function resetKioskToWelcome() {
   clearPrivacyTimer();
   state.activeStudent = null;
   regInput.value = "";
+  regInput.classList.remove("filled-highlight");
   hideError();
   showScreen("welcome");
 }
@@ -215,6 +279,17 @@ function openReceipt(student) {
   startPrivacyCountdown();
 }
 
+function updateFontIndicator() {
+  document.documentElement.style.setProperty("--font-scale", state.fontScale);
+  fontScaleIndicator.textContent = `${Math.round(state.fontScale * 100)}%`;
+}
+
+function updateContrastUI() {
+  document.body.classList.toggle("high-contrast", state.highContrast);
+  btnContrast.setAttribute("aria-pressed", String(state.highContrast));
+  contrastLabel.textContent = state.highContrast ? "High Contrast: On" : "High Contrast: Off";
+}
+
 // Navigation & Lookup Events
 document.getElementById("btn-start").addEventListener("click", () => {
   hideError();
@@ -223,6 +298,13 @@ document.getElementById("btn-start").addEventListener("click", () => {
 
 document.getElementById("btn-how-it-works").addEventListener("click", () => {
   helpModal.showModal();
+});
+
+// Close modal when clicking outside modal-content (on backdrop)
+helpModal.addEventListener("click", (event) => {
+  if (event.target === helpModal) {
+    helpModal.close();
+  }
 });
 
 document.getElementById("btn-back-welcome").addEventListener("click", () => {
@@ -235,10 +317,18 @@ document.getElementById("btn-back-lookup").addEventListener("click", () => {
   showScreen("lookup");
 });
 
+regInput.addEventListener("input", () => {
+  const start = regInput.selectionStart;
+  const end = regInput.selectionEnd;
+  regInput.value = regInput.value.toUpperCase();
+  regInput.setSelectionRange(start, end);
+});
+
 lookupForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const cleanedReg = regInput.value.trim().toUpperCase();
   regInput.value = cleanedReg;
+  regInput.classList.remove("filled-highlight");
 
   if (!cleanedReg) {
     showError("Please enter your registration number first (example: CIT/000012/23).");
@@ -247,14 +337,14 @@ lookupForm.addEventListener("submit", (event) => {
   }
 
   if (!isValidRegFormat(cleanedReg)) {
-    showError("That format looks slightly off. Use 3 letters, a 6-digit number, and 2 year digits—like CIT/000012/23.");
+    showError("That format looks slightly off. Use letters, a 6-digit number, and 2 year digits—like CIT/000012/23.");
     regInput.focus();
     return;
   }
 
   const found = students.find((s) => s.regNo === cleanedReg);
   if (!found) {
-    showError(`We could not find a student record for ${cleanedReg}. Check the number or try one of the test IDs below.`);
+    showError(`We could not find a student record for ${cleanedReg}. Check the number or tap a test ID below.`);
     regInput.focus();
     return;
   }
@@ -263,16 +353,15 @@ lookupForm.addEventListener("submit", (event) => {
   renderStudentStatus(found);
 });
 
-// Quick Demo Chips
+// Quick Demo Chips: Fill input only so user clicks "Check Fee Status"
 document.querySelectorAll(".chip").forEach((chip) => {
   chip.addEventListener("click", () => {
     const reg = chip.getAttribute("data-reg");
     regInput.value = reg;
     hideError();
-    const found = students.find((s) => s.regNo === reg);
-    if (found) {
-      renderStudentStatus(found);
-    }
+    regInput.classList.add("filled-highlight");
+    regInput.focus();
+    setTimeout(() => regInput.classList.remove("filled-highlight"), 1200);
   });
 });
 
@@ -294,7 +383,6 @@ btnConfirmClear.addEventListener("click", () => {
   student.isCleared = true;
   student.clearanceRef = `MUST-CLR-${randomCode}`;
   student.clearedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  student.note = "You have completed exam self-clearance for this semester.";
 
   openReceipt(student);
 });
@@ -306,9 +394,13 @@ document.getElementById("btn-undo-clear").addEventListener("click", () => {
   student.isCleared = false;
   student.clearanceRef = null;
   student.clearedAt = null;
-  student.note = "Previous clearance action was undone. Review your status and confirm again whenever you are ready.";
 
   renderStudentStatus(student);
+});
+
+btnToggleTimer.addEventListener("click", () => {
+  state.timerPaused = !state.timerPaused;
+  renderTimerText();
 });
 
 document.getElementById("btn-finish").addEventListener("click", () => {
@@ -318,19 +410,17 @@ document.getElementById("btn-finish").addEventListener("click", () => {
 // Accessibility & Help Controls
 document.getElementById("btn-font-increase").addEventListener("click", () => {
   state.fontScale = Math.min(1.25, Number((state.fontScale + 0.05).toFixed(2)));
-  document.documentElement.style.setProperty("--font-scale", state.fontScale);
+  updateFontIndicator();
 });
 
 document.getElementById("btn-font-decrease").addEventListener("click", () => {
   state.fontScale = Math.max(0.9, Number((state.fontScale - 0.05).toFixed(2)));
-  document.documentElement.style.setProperty("--font-scale", state.fontScale);
+  updateFontIndicator();
 });
 
-const btnContrast = document.getElementById("btn-contrast");
 btnContrast.addEventListener("click", () => {
   state.highContrast = !state.highContrast;
-  document.body.classList.toggle("high-contrast", state.highContrast);
-  btnContrast.setAttribute("aria-pressed", String(state.highContrast));
+  updateContrastUI();
 });
 
 document.getElementById("btn-help").addEventListener("click", () => {
@@ -340,3 +430,13 @@ document.getElementById("btn-help").addEventListener("click", () => {
 document.getElementById("btn-close-help").addEventListener("click", () => {
   helpModal.close();
 });
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !confirmBox.classList.contains("hidden")) {
+    confirmBox.classList.add("hidden");
+  }
+});
+
+// Initialize indicators
+updateFontIndicator();
+updateContrastUI();

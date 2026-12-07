@@ -15,12 +15,12 @@
   --font-scale: 1;
 }
 
-/* High-Contrast Accessibility Theme (Requirement 3) */
+/* High-Contrast Accessibility Theme */
 body.high-contrast {
   --must-green: #ffd43b;
   --must-green-dark: #fcc419;
   --must-gold: #ffd43b;
-  --must-gold-soft: #1a1a1a;
+  --must-gold-soft: #1f1f1f;
   --bg-page: #000000;
   --bg-card: #111111;
   --text-main: #ffffff;
@@ -79,6 +79,7 @@ body.high-contrast .kiosk-header {
   padding: 0.45rem 0.7rem;
   border-radius: 6px;
   letter-spacing: 0.04em;
+  flex-shrink: 0;
 }
 
 .brand-title {
@@ -89,16 +90,37 @@ body.high-contrast .kiosk-header {
 .brand-subtitle {
   margin: 0;
   font-size: 0.85rem;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .accessibility-bar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
 
+.scale-badge {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+body.high-contrast .scale-badge {
+  background: #ffd43b;
+  color: #000000;
+  border-color: #ffd43b;
+}
+
 .tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
   background: rgba(255, 255, 255, 0.14);
   color: #ffffff;
   border: 1.5px solid rgba(255, 255, 255, 0.45);
@@ -108,6 +130,28 @@ body.high-contrast .kiosk-header {
   font-weight: 600;
   cursor: pointer;
   min-height: 44px;
+}
+
+/* Clear Active State for High Contrast */
+.tool-btn[aria-pressed="true"] {
+  background-color: #ffd43b;
+  color: #000000;
+  border-color: #ffd43b;
+  font-weight: 800;
+  box-shadow: 0 0 0 2px #000000, 0 0 0 4px #ffd43b;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.45);
+  display: inline-block;
+}
+
+.tool-btn[aria-pressed="true"] .status-dot {
+  background-color: #067647;
+  box-shadow: 0 0 0 2px #000000;
 }
 
 .tool-btn:hover,
@@ -120,6 +164,38 @@ body.high-contrast .kiosk-header {
   background-color: var(--must-gold);
   color: #16211b;
   border-color: var(--must-gold);
+}
+
+/* Mobile Navbar Ergonomics */
+@media (max-width: 600px) {
+  .kiosk-header {
+    padding: 0.85rem 1rem;
+  }
+
+  .accessibility-bar {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .accessibility-bar .tool-btn,
+  .accessibility-bar .scale-badge {
+    flex-shrink: 0;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.85rem;
+  }
+
+  #btn-contrast {
+    flex: 1 1 auto;
+    min-width: 150px;
+  }
+
+  #btn-help {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
 }
 
 /* Main Container & Step Tracker */
@@ -243,10 +319,11 @@ h2 {
   text-transform: uppercase;
 }
 
-.text-input:focus {
+.text-input:focus,
+.text-input.filled-highlight {
   outline: none;
   border-color: var(--must-green);
-  box-shadow: 0 0 0 3px rgba(224, 168, 0, 0.35);
+  box-shadow: 0 0 0 3px rgba(224, 168, 0, 0.45);
 }
 
 .hint-text {
@@ -347,7 +424,11 @@ body.high-contrast .btn-primary {
   cursor: pointer;
 }
 
-/* Student Status & Fee Grid */
+.chip:hover {
+  border-color: var(--must-green);
+}
+
+/* Student Status, Fee Grid & Threshold Meter */
 .student-banner {
   display: flex;
   flex-wrap: wrap;
@@ -394,7 +475,7 @@ body.high-contrast .btn-primary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 0.85rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.15rem;
 }
 
 .fee-item {
@@ -412,6 +493,43 @@ body.high-contrast .btn-primary {
 
 .fee-value {
   font-size: 1.15rem;
+}
+
+.threshold-box {
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.threshold-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background-color: var(--border-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 0.45rem;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background-color: var(--must-green);
+  transition: width 0.25s ease;
+}
+
+.progress-fill.over-limit {
+  background-color: var(--danger);
 }
 
 .confirm-box,
