@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUST Exam Fee &amp; Self-Clearance Kiosk</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Accessibility & University Header -->
+  <header class="kiosk-header">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">MUST</div>
+      <div>
+        <h1 class="brand-title">Exam Fee &amp; Clearance Kiosk</h1>
+        <p class="brand-subtitle">Meru University of Science &amp; Technology</p>
+      </div>
+    </div>
+
+    <div class="accessibility-bar" role="toolbar" aria-label="Display and help controls">
+      <button type="button" id="btn-font-decrease" class="tool-btn" aria-label="Decrease text size">A-</button>
+      <button type="button" id="btn-font-increase" class="tool-btn" aria-label="Increase text size">A+</button>
+      <button type="button" id="btn-contrast" class="tool-btn" aria-pressed="false">High Contrast</button>
+      <button type="button" id="btn-help" class="tool-btn tool-btn-accent">Need Help?</button>
+    </div>
+  </header>
+
+  <main class="kiosk-container">
+    <!-- Step Progress Indicator (Hidden on Screen 1) -->
+    <nav id="step-tracker" class="step-tracker hidden" aria-label="Clearance progress">
+      <div class="step" id="step-ind-2">1. Find Record</div>
+      <div class="step" id="step-ind-3">2. Check &amp; Clear</div>
+      <div class="step" id="step-ind-4">3. Done</div>
+    </nav>
+
+    <!-- SCREEN 1: Plain-Language Welcome -->
+    <section id="screen-welcome" class="card screen active" aria-labelledby="welcome-heading">
+      <span class="pill">Self-Service Student Kiosk</span>
+      <h2 id="welcome-heading">Check your fees &amp; clear for exams in under a minute</h2>
+      <p class="lead">
+        Skip the long bursar queue. Use this screen to check your current fee balance and confirm
+        whether you are cleared to sit for your upcoming exams.
+      </p>
+
+      <div class="info-box">
+        <h3>What you need before starting:</h3>
+        <ul>
+          <li>Your <strong>Student Registration Number</strong> (for example: <code>CIT/000012/23</code>).</li>
+          <li>No password is required just to check your status.</li>
+        </ul>
+      </div>
+
+      <div class="action-row">
+        <button type="button" id="btn-start" class="btn btn-primary btn-large">Start Fee Check</button>
+        <button type="button" id="btn-how-it-works" class="btn btn-secondary">How It Works</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: Student Lookup -->
+    <section id="screen-lookup" class="card screen hidden" aria-labelledby="lookup-heading">
+      <h2 id="lookup-heading">Step 1: Enter Your Registration Number</h2>
+      <p class="lead">Type your student registration number below to view your fee status.</p>
+
+      <form id="lookup-form" novalidate>
+        <label for="reg-input" class="input-label">Registration Number</label>
+        <input
+          type="text"
+          id="reg-input"
+          class="text-input"
+          placeholder="e.g. CIT/000012/23"
+          autocomplete="off"
+          aria-describedby="reg-hint reg-error"
+        />
+        <p id="reg-hint" class="hint-text">Format: Department / Number / Year (such as CIT/000012/23)</p>
+
+        <!-- Error Prevention & Meaningful Error Feedback -->
+        <div id="reg-error" class="alert alert-error hidden" role="alert"></div>
+
+        <div class="action-row">
+          <button type="button" id="btn-back-welcome" class="btn btn-secondary">&larr; Back</button>
+          <button type="submit" class="btn btn-primary">Check Fee Status &rarr;</button>
+        </div>
+      </form>
+
+      <!-- Quick Sample IDs for Testing & Demo -->
+      <div class="demo-panel">
+        <p class="demo-label">Quick Test IDs (for demo &amp; testing):</p>
+        <div class="chip-row">
+          <button type="button" class="chip" data-reg="CIT/000012/23">CIT/000012/23 (Cleared)</button>
+          <button type="button" class="chip" data-reg="CIT/000029/23">CIT/000029/23 (Eligible)</button>
+          <button type="button" class="chip" data-reg="CIT/000048/23">CIT/000048/23 (Balance Due)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: Fee Breakdown & Self-Clearance Action -->
+    <section id="screen-status" class="card screen hidden" aria-labelledby="status-heading">
+      <h2 id="status-heading">Step 2: Your Fee &amp; Exam Clearance Status</h2>
+
+      <div class="student-banner">
+        <div>
+          <p class="student-name" id="display-name">Student Name</p>
+          <p class="student-meta" id="display-meta">CIT/0000/00 &bull; BSc. Information Technology</p>
+        </div>
+        <span id="status-badge" class="status-badge">Checking...</span>
+      </div>
+
+      <div class="fee-grid" aria-label="Fee summary">
+        <div class="fee-item">
+          <span class="fee-label">Semester Fee</span>
+          <strong class="fee-value" id="display-total">KES 0</strong>
+        </div>
+        <div class="fee-item">
+          <span class="fee-label">Amount Paid</span>
+          <strong class="fee-value" id="display-paid">KES 0</strong>
+        </div>
+        <div class="fee-item">
+          <span class="fee-label">Current Balance</span>
+          <strong class="fee-value" id="display-balance">KES 0</strong>
+        </div>
+      </div>
+
+      <div id="status-explanation" class="info-box" role="status"></div>
+
+      <!-- Confirmation Prompt Before Finalizing Clearance -->
+      <div id="confirm-box" class="confirm-box hidden">
+        <p><strong>Confirm Self-Clearance:</strong> Are you sure you want to generate your exam clearance slip now?</p>
+        <div class="action-row">
+          <button type="button" id="btn-cancel-confirm" class="btn btn-secondary">No, Go Back</button>
+          <button type="button" id="btn-confirm-clear" class="btn btn-primary">Yes, Confirm Clearance</button>
+        </div>
+      </div>
+
+      <div id="status-actions" class="action-row">
+        <button type="button" id="btn-back-lookup" class="btn btn-secondary">&larr; Check Another ID</button>
+        <button type="button" id="btn-initiate-clear" class="btn btn-primary hidden">Proceed to Self-Clear &rarr;</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: Confirmation, Undo & Privacy Reset -->
+    <section id="screen-confirm" class="card screen hidden" aria-labelledby="confirm-heading">
+      <span class="pill pill-success">Clearance Recorded</span>
+      <h2 id="confirm-heading">Step 3: You Are Cleared for Exams</h2>
+      <p class="lead">Keep your reference code below or show this confirmation at the exam room.</p>
+
+      <div class="receipt-box">
+        <p><strong>Student:</strong> <span id="receipt-name"></span></p>
+        <p><strong>Reg No:</strong> <span id="receipt-reg"></span></p>
+        <p><strong>Clearance Reference:</strong> <code id="receipt-ref" class="ref-code"></code></p>
+        <p><strong>Time Recorded:</strong> <span id="receipt-time"></span></p>
+      </div>
+
+      <div class="action-row">
+        <button type="button" id="btn-undo-clear" class="btn btn-warning">Undo Clearance (Mistake?)</button>
+        <button type="button" id="btn-finish" class="btn btn-primary">Finish &amp; Clear Screen</button>
+      </div>
+
+      <p class="privacy-note" id="privacy-timer">
+        For your privacy, this screen will automatically reset in <strong>25s</strong>.
+      </p>
+    </section>
+  </main>
+
+  <!-- Help & Guidance Modal (Requirement 4) -->
+  <dialog id="help-modal" class="help-modal" aria-labelledby="help-title">
+    <div class="modal-content">
+      <h2 id="help-title">How to Use This Kiosk</h2>
+      <ol>
+        <li>Tap <strong>Start Fee Check</strong> on the welcome screen.</li>
+        <li>Enter your student registration number (example: <code>CIT/000012/23</code>).</li>
+        <li>Review your fee balance. If your balance is within the allowed exam threshold, tap <strong>Proceed to Self-Clear</strong>.</li>
+        <li>Save or note your reference code, then tap <strong>Finish &amp; Clear Screen</strong> so the next student cannot see your details.</li>
+      </ol>
+      <p><strong>Need manual help?</strong> Visit Window 2 at the Finance/Bursar Office with your student ID.</p>
+      <button type="button" id="btn-close-help" class="btn btn-primary">Got It</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

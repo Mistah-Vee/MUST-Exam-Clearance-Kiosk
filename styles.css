@@ -1,0 +1,466 @@
+:root {
+  --must-green: #0b5d2e;
+  --must-green-dark: #084421;
+  --must-gold: #e0a800;
+  --must-gold-soft: #fff8e1;
+  --bg-page: #f3f6f4;
+  --bg-card: #ffffff;
+  --text-main: #16211b;
+  --text-muted: #4a5950;
+  --border-subtle: #d5dfd9;
+  --danger: #b42318;
+  --danger-bg: #fef3f2;
+  --success: #067647;
+  --success-bg: #ecfdf3;
+  --font-scale: 1;
+}
+
+/* High-Contrast Accessibility Theme (Requirement 3) */
+body.high-contrast {
+  --must-green: #ffd43b;
+  --must-green-dark: #fcc419;
+  --must-gold: #ffd43b;
+  --must-gold-soft: #1a1a1a;
+  --bg-page: #000000;
+  --bg-card: #111111;
+  --text-main: #ffffff;
+  --text-muted: #e5e5e5;
+  --border-subtle: #ffd43b;
+  --danger: #ff6b6b;
+  --danger-bg: #2b0b0b;
+  --success: #51cf66;
+  --success-bg: #0b2613;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: calc(16px * var(--font-scale));
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.55;
+}
+
+/* Header & Accessibility Toolbar */
+.kiosk-header {
+  background-color: var(--must-green);
+  color: #ffffff;
+  padding: 1rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 4px solid var(--must-gold);
+}
+
+body.high-contrast .kiosk-header {
+  background-color: #111111;
+  color: #ffffff;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.brand-badge {
+  background-color: var(--must-gold);
+  color: #16211b;
+  font-weight: 800;
+  padding: 0.45rem 0.7rem;
+  border-radius: 6px;
+  letter-spacing: 0.04em;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.brand-subtitle {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+.accessibility-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tool-btn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.tool-btn:hover,
+.tool-btn:focus-visible {
+  outline: 3px solid var(--must-gold);
+  outline-offset: 2px;
+}
+
+.tool-btn-accent {
+  background-color: var(--must-gold);
+  color: #16211b;
+  border-color: var(--must-gold);
+}
+
+/* Main Container & Step Tracker */
+.kiosk-container {
+  max-width: 720px;
+  margin: 1.75rem auto;
+  padding: 0 1rem;
+}
+
+.step-tracker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.step {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.step.active {
+  border-color: var(--must-green);
+  background-color: var(--must-gold-soft);
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.step.completed {
+  background-color: var(--must-green);
+  color: #ffffff;
+  border-color: var(--must-green);
+}
+
+body.high-contrast .step.completed {
+  color: #000000;
+}
+
+/* Cards & Typography */
+.card {
+  background-color: var(--bg-card);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 1.75rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.pill {
+  display: inline-block;
+  background-color: var(--must-gold-soft);
+  color: var(--text-main);
+  border: 1px solid var(--must-gold);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  margin-bottom: 0.65rem;
+}
+
+.pill-success {
+  background-color: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success);
+}
+
+h2 {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 1.45rem;
+  line-height: 1.3;
+}
+
+.lead {
+  color: var(--text-muted);
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+}
+
+.info-box {
+  background-color: var(--bg-page);
+  border-left: 4px solid var(--must-green);
+  padding: 1rem 1.15rem;
+  border-radius: 8px;
+  margin-bottom: 1.35rem;
+}
+
+.info-box h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1rem;
+}
+
+.info-box ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+/* Forms & Touch-Friendly Inputs */
+.input-label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.text-input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  font-size: 1.1rem;
+  border: 2px solid var(--border-subtle);
+  border-radius: 10px;
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  text-transform: uppercase;
+}
+
+.text-input:focus {
+  outline: none;
+  border-color: var(--must-green);
+  box-shadow: 0 0 0 3px rgba(224, 168, 0, 0.35);
+}
+
+.hint-text {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0.4rem 0 1rem;
+}
+
+.alert {
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.alert-error {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+  border: 1.5px solid var(--danger);
+}
+
+/* Buttons (Minimum 48px touch target for kiosk ergonomics) */
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.btn {
+  min-height: 48px;
+  padding: 0.75rem 1.35rem;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--must-gold);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background-color: var(--must-green);
+  color: #ffffff;
+}
+
+body.high-contrast .btn-primary {
+  color: #000000;
+}
+
+.btn-primary:hover {
+  background-color: var(--must-green-dark);
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--text-main);
+  border-color: var(--border-subtle);
+}
+
+.btn-warning {
+  background-color: var(--must-gold-soft);
+  color: var(--text-main);
+  border-color: var(--must-gold);
+}
+
+/* Demo Chips */
+.demo-panel {
+  margin-top: 1.75rem;
+  padding-top: 1.15rem;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.demo-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0 0 0.5rem;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Student Status & Fee Grid */
+.student-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.student-name {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.student-meta {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.status-badge {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.badge-eligible {
+  background-color: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success);
+}
+
+.badge-blocked {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.fee-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.fee-item {
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+}
+
+.fee-label {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.fee-value {
+  font-size: 1.15rem;
+}
+
+.confirm-box,
+.receipt-box {
+  background-color: var(--must-gold-soft);
+  border: 1.5px solid var(--must-gold);
+  border-radius: 10px;
+  padding: 1.1rem 1.25rem;
+  margin-top: 1rem;
+}
+
+.receipt-box p {
+  margin: 0.4rem 0;
+}
+
+.ref-code {
+  font-size: 1.05rem;
+  font-weight: 800;
+  padding: 0.15rem 0.45rem;
+  background: var(--bg-card);
+  border-radius: 6px;
+}
+
+.privacy-note {
+  margin-top: 1.25rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* Modal */
+.help-modal {
+  border: 2px solid var(--must-green);
+  border-radius: 14px;
+  padding: 0;
+  max-width: 520px;
+  width: 92%;
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+
+.help-modal::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.modal-content {
+  padding: 1.5rem;
+}
+
+.modal-content ol {
+  padding-left: 1.25rem;
+  line-height: 1.65;
+}
